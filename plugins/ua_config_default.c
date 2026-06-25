@@ -35,7 +35,7 @@
 #include <stdio.h>
 #ifdef UA_ARCHITECTURE_WIN32
 # include <winsock2.h>
-#else
+#elif defined(UA_ARCHITECTURE_POSIX)
 # include <unistd.h>
 #endif
 
@@ -292,7 +292,7 @@ setDefaultConfig(UA_ServerConfig *conf, UA_UInt16 portNumber) {
         conf->eventLoop = UA_EventLoop_new_Zephyr(conf->logging);
 #elif defined(UA_ARCHITECTURE_LWIP)
         conf->eventLoop = UA_EventLoop_new_LWIP(conf->logging, NULL);
-#else
+#elif defined(UA_ARCHITECTURE_POSIX) || defined(UA_ARCHITECTURE_WIN32)
         conf->eventLoop = UA_EventLoop_new_POSIX(conf->logging);
 #endif
         if(conf->eventLoop == NULL)
@@ -307,9 +307,11 @@ setDefaultConfig(UA_ServerConfig *conf, UA_UInt16 portNumber) {
 #elif defined(UA_ARCHITECTURE_LWIP)
         UA_ConnectionManager *tcpCM =
             UA_ConnectionManager_new_LWIP_TCP(UA_STRING("tcp connection manager"));
-#else
+#elif defined(UA_ARCHITECTURE_POSIX) || defined(UA_ARCHITECTURE_WIN32)
         UA_ConnectionManager *tcpCM =
             UA_ConnectionManager_new_POSIX_TCP(UA_STRING("tcp connection manager"));
+#else
+        UA_ConnectionManager *tcpCM = NULL;
 #endif
         if(tcpCM)
             conf->eventLoop->registerEventSource(conf->eventLoop, (UA_EventSource *)tcpCM);
@@ -320,7 +322,7 @@ setDefaultConfig(UA_ServerConfig *conf, UA_UInt16 portNumber) {
             UA_ConnectionManager_new_LWIP_UDP(UA_STRING("udp connection manager"));
         if(udpCM)
             conf->eventLoop->registerEventSource(conf->eventLoop, (UA_EventSource *)udpCM);
-#elif !defined(UA_ARCHITECTURE_ZEPHYR)
+#elif defined(UA_ARCHITECTURE_POSIX) || defined(UA_ARCHITECTURE_WIN32)
         UA_ConnectionManager *udpCM =
             UA_ConnectionManager_new_POSIX_UDP(UA_STRING("udp connection manager"));
         if(udpCM)
@@ -335,7 +337,7 @@ setDefaultConfig(UA_ServerConfig *conf, UA_UInt16 portNumber) {
             conf->eventLoop->registerEventSource(conf->eventLoop, (UA_EventSource *)ethCM);
 #endif
 
-#if !defined(UA_ARCHITECTURE_ZEPHYR) && !defined(UA_ARCHITECTURE_LWIP)
+#if defined(UA_ARCHITECTURE_POSIX) || defined(UA_ARCHITECTURE_WIN32)
         /* Add the interrupt manager */
         UA_InterruptManager *im = UA_InterruptManager_new_POSIX(UA_STRING("interrupt manager"));
         if(im) {
@@ -2072,7 +2074,7 @@ UA_ClientConfig_setDefault(UA_ClientConfig *config) {
         config->eventLoop = UA_EventLoop_new_Zephyr(config->logging);
 #elif defined(UA_ARCHITECTURE_LWIP)
         config->eventLoop = UA_EventLoop_new_LWIP(config->logging, NULL);
-#else
+#elif defined(UA_ARCHITECTURE_POSIX) || defined(UA_ARCHITECTURE_WIN32)
         config->eventLoop = UA_EventLoop_new_POSIX(config->logging);
 #endif
         config->externalEventLoop = false;
@@ -2084,25 +2086,29 @@ UA_ClientConfig_setDefault(UA_ClientConfig *config) {
 #elif defined(UA_ARCHITECTURE_LWIP)
         UA_ConnectionManager *tcpCM =
             UA_ConnectionManager_new_LWIP_TCP(UA_STRING("tcp connection manager"));
-#else
+#elif defined(UA_ARCHITECTURE_POSIX) || defined(UA_ARCHITECTURE_WIN32)
         UA_ConnectionManager *tcpCM =
             UA_ConnectionManager_new_POSIX_TCP(UA_STRING("tcp connection manager"));
+#else
+        UA_ConnectionManager *tcpCM = NULL;
 #endif
-        config->eventLoop->registerEventSource(config->eventLoop, (UA_EventSource *)tcpCM);
+        if(tcpCM)
+            config->eventLoop->registerEventSource(config->eventLoop, (UA_EventSource *)tcpCM);
 
 #if defined(UA_ARCHITECTURE_LWIP)
         UA_ConnectionManager *udpCM =
             UA_ConnectionManager_new_LWIP_UDP(UA_STRING("udp connection manager"));
         if(udpCM)
             config->eventLoop->registerEventSource(config->eventLoop, (UA_EventSource *)udpCM);
-#elif !defined(UA_ARCHITECTURE_ZEPHYR)
+#elif defined(UA_ARCHITECTURE_POSIX) || defined(UA_ARCHITECTURE_WIN32)
         /* Add the UDP connection manager */
         UA_ConnectionManager *udpCM =
             UA_ConnectionManager_new_POSIX_UDP(UA_STRING("udp connection manager"));
-        config->eventLoop->registerEventSource(config->eventLoop, (UA_EventSource *)udpCM);
+        if(udpCM)
+            config->eventLoop->registerEventSource(config->eventLoop, (UA_EventSource *)udpCM);
 #endif
 
-#if !defined(UA_ARCHITECTURE_ZEPHYR) && !defined(UA_ARCHITECTURE_LWIP)
+#if defined(UA_ARCHITECTURE_POSIX) || defined(UA_ARCHITECTURE_WIN32)
         /* Add the interrupt manager */
         UA_InterruptManager *im = UA_InterruptManager_new_POSIX(UA_STRING("interrupt manager"));
         if(im) {

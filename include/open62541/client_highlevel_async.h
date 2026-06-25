@@ -100,7 +100,7 @@ typedef void
                               UA_UInt32 requestId, UA_ReadResponse *rr);
 
 UA_StatusCode UA_EXPORT UA_THREADSAFE
-UA_Client_sendAsyncReadRequest(UA_Client *client, UA_ReadRequest *request,
+UA_Client_sendAsyncReadRequest(UA_Client *client, const UA_ReadRequest *request,
                                UA_ClientAsyncReadCallback readCallback,
                                void *userdata, UA_UInt32 *reqId);
 
@@ -118,7 +118,7 @@ typedef void
                                 UA_UInt32 requestId, UA_BrowseResponse *wr);
 
 UA_StatusCode UA_EXPORT UA_THREADSAFE
-UA_Client_sendAsyncBrowseRequest(UA_Client *client, UA_BrowseRequest *request,
+UA_Client_sendAsyncBrowseRequest(UA_Client *client, const UA_BrowseRequest *request,
                                  UA_ClientAsyncBrowseCallback browseCallback,
                                  void *userdata, UA_UInt32 *reqId);
 
@@ -129,7 +129,7 @@ typedef void
 
 UA_StatusCode UA_EXPORT UA_THREADSAFE
 UA_Client_sendAsyncBrowseNextRequest(
-    UA_Client *client, UA_BrowseNextRequest *request,
+    UA_Client *client, const UA_BrowseNextRequest *request,
     UA_ClientAsyncBrowseNextCallback browseNextCallback,
     void *userdata, UA_UInt32 *reqId);
 

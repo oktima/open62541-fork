@@ -2857,9 +2857,13 @@ disconnectSecureChannel(UA_Client *client, UA_Boolean sync) {
     if(client->connectStatus == UA_STATUSCODE_GOOD)
         client->connectStatus = UA_STATUSCODE_BADCONNECTIONCLOSED;
 
-    /* In the synchronous case, loop until the client has actually closed. */
+    /* In the synchronous case, loop until the client has actually closed.
+     * Skip this when the EventLoop is driven externally: el->run() is not ours
+     * to call (the application owns running the loop) and may be a no-op, which
+     * would spin forever. The owner is responsible for driving the loop until
+     * the channel reaches CLOSED before deleting the client. */
     UA_EventLoop *el = client->config.eventLoop;
-    if(sync && el &&
+    if(sync && el && !client->config.externalEventLoop &&
        el->state != UA_EVENTLOOPSTATE_FRESH &&
        el->state != UA_EVENTLOOPSTATE_STOPPED) {
         while(client->channel.state != UA_SECURECHANNELSTATE_CLOSED) {
@@ -2895,7 +2899,14 @@ UA_Client_disconnectSecureChannelAsync(UA_Client *client) {
 UA_StatusCode
 UA_Client_disconnect(UA_Client *client) {
     lockClient(client);
-    if(client->sessionState == UA_SESSIONSTATE_ACTIVATED)
+    /* sendCloseSession is a synchronous service call that drives el->run().
+     * Skip it when the EventLoop is external (the application owns running the
+     * loop and el->run() may be a no-op, which would spin until the timeout).
+     * The session is still torn down locally via cleanupSession below; the
+     * owner should issue UA_Client_disconnectAsync beforehand for a clean
+     * CloseSession. */
+    if(client->sessionState == UA_SESSIONSTATE_ACTIVATED &&
+       !client->config.externalEventLoop)
         sendCloseSession(client);
     cleanupSession(client);
     disconnectSecureChannel(client, true);

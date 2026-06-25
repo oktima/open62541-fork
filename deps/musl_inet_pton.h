@@ -34,8 +34,19 @@
 #include <winsock2.h>     /* AF_INET */
 #elif defined(UA_ARCHITECTURE_LWIP)
 #include <lwip/sockets.h> /* AF_INET */
-#else
+#elif defined(UA_ARCHITECTURE_POSIX)
 #include <sys/socket.h>   /* AF_INET */
+#else
+/* Bare-metal / no-OS: define standard address family constants */
+#ifndef AF_INET
+# define AF_INET  2
+#endif
+#ifndef AF_INET6
+# define AF_INET6 10
+#endif
+#ifndef EAFNOSUPPORT
+# define EAFNOSUPPORT 97
+#endif
 #endif
 
 int musl_inet_pton(int af, const char * UA_RESTRICT s, void * UA_RESTRICT a0);
