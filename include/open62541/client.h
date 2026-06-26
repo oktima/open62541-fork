@@ -596,7 +596,7 @@ typedef void (*UA_ClientNotificationCallback)(UA_Client *client,
 
 struct UA_ClientConfig {
     void *clientContext; /* User-defined pointer attached to the client */
-    UA_Logger *logging;  /* Plugin for log output */
+    const UA_Logger *logging;  /* Plugin for log output */
 
     /* Response timeout in ms (0 -> no timeout). If the server does not answer a
      * request within this time a StatusCode UA_STATUSCODE_BADTIMEOUT is

@@ -31,12 +31,15 @@
 #cmakedefine UA_ARCHITECTURE_ZEPHYR
 #cmakedefine UA_ARCHITECTURE_LWIP
 #cmakedefine UA_ARCHITECTURE_FREERTOS
+#cmakedefine UA_ARCHITECTURE_NONE
 
 /* Is a well-known architecture selected? Manually set UA_ARCHITECTURE_DEFINED
- * to prevent the selection of a default below. */
+ * to prevent the selection of a default below. UA_ARCHITECTURE_NONE selects no
+ * architecture at all (no EventLoop / platform plugins): the application has to
+ * provide its own platform implementation. */
 #if defined(UA_ARCHITECTURE_WIN32) || defined(UA_ARCHITECTURE_POSIX) || \
     defined(UA_ARCHITECTURE_ZEPHYR) || defined(UA_ARCHITECTURE_LWIP) || \
-    defined(UA_ARCHITECTURE_FREERTOS)
+    defined(UA_ARCHITECTURE_FREERTOS) || defined(UA_ARCHITECTURE_NONE)
 # define UA_ARCHITECTURE_DEFINED
 #endif
 

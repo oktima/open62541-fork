@@ -1524,7 +1524,7 @@ __UA_Client_AsyncService(UA_Client *client, const void *request,
 }
 
 UA_StatusCode
-UA_Client_sendAsyncReadRequest(UA_Client *client, UA_ReadRequest *request,
+UA_Client_sendAsyncReadRequest(UA_Client *client, const UA_ReadRequest *request,
                                UA_ClientAsyncReadCallback readCallback,
                                void *userdata, UA_UInt32 *reqId) {
     return __UA_Client_AsyncService(client, request, &UA_TYPES[UA_TYPES_READREQUEST],
@@ -1542,7 +1542,7 @@ UA_Client_sendAsyncWriteRequest(UA_Client *client, UA_WriteRequest *request,
 }
 
 UA_StatusCode
-UA_Client_sendAsyncBrowseRequest(UA_Client *client, UA_BrowseRequest *request,
+UA_Client_sendAsyncBrowseRequest(UA_Client *client, const UA_BrowseRequest *request,
                                  UA_ClientAsyncBrowseCallback browseCallback,
                                  void *userdata, UA_UInt32 *reqId) {
     return __UA_Client_AsyncService(client, request, &UA_TYPES[UA_TYPES_BROWSEREQUEST],
@@ -1552,7 +1552,7 @@ UA_Client_sendAsyncBrowseRequest(UA_Client *client, UA_BrowseRequest *request,
 
 UA_StatusCode
 UA_Client_sendAsyncBrowseNextRequest(UA_Client *client,
-                                     UA_BrowseNextRequest *request,
+                                     const UA_BrowseNextRequest *request,
                                      UA_ClientAsyncBrowseNextCallback browseNextCallback,
                                      void *userdata, UA_UInt32 *reqId) {
     return __UA_Client_AsyncService(client, request, &UA_TYPES[UA_TYPES_BROWSENEXTREQUEST],
