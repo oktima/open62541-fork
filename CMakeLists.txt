@@ -125,6 +125,7 @@ option(UA_ENABLE_NODESETLOADER "Enable nodesetLoader public API" OFF)
 option(UA_ENABLE_GDS_PUSHMANAGEMENT "Enable GDS pushManagement support" OFF)
 option(UA_ENABLE_DATATYPES_ALL "Generate all datatypes for namespace zero (uses more binary space)" ON)
 option(UA_ENABLE_RBAC "Enable Role-Based Access Control (EXPERIMENTAL - NOT FOR PRODUCTION)" OFF)
+option(UA_ENABLE_STDOUT_LOGGING "Enable the stdout logger plugin (requires printf)" ON)
 
 if(UA_ENABLE_RBAC)
     message(WARNING "UA_ENABLE_RBAC is EXPERIMENTAL and NOT RECOMMENDED FOR PRODUCTION USE. "
@@ -1073,12 +1074,15 @@ set(plugin_headers ${PROJECT_SOURCE_DIR}/plugins/include/open62541/plugin/access
                    ${PROJECT_SOURCE_DIR}/plugins/include/open62541/plugin/securitypolicy_default.h
                    ${PROJECT_SOURCE_DIR}/plugins/include/open62541/plugin/create_certificate.h)
 
-set(plugin_sources ${PROJECT_SOURCE_DIR}/plugins/ua_log_stdout.c
-                   ${PROJECT_SOURCE_DIR}/plugins/ua_accesscontrol_default.c
+set(plugin_sources ${PROJECT_SOURCE_DIR}/plugins/ua_accesscontrol_default.c
                    ${PROJECT_SOURCE_DIR}/plugins/ua_nodestore_ziptree.c
                    ${PROJECT_SOURCE_DIR}/plugins/ua_config_default.c
                    ${PROJECT_SOURCE_DIR}/plugins/crypto/ua_certificategroup_none.c
                    ${PROJECT_SOURCE_DIR}/plugins/crypto/ua_securitypolicy_none.c)
+
+if(UA_ENABLE_STDOUT_LOGGING)
+    list(APPEND plugin_sources ${PROJECT_SOURCE_DIR}/plugins/ua_log_stdout.c)
+endif()
 
 # Add clock implementation based on the base architecture
 if(UA_ARCHITECTURE_POSIX OR UA_ARCHITECTURE_WIN32 OR UA_ENABLE_AMALGAMATION)

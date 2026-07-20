@@ -282,9 +282,11 @@ setDefaultConfig(UA_ServerConfig *conf, UA_UInt16 portNumber) {
     if(!conf->nodestore)
         conf->nodestore = UA_Nodestore_ZipTree();
 
+#if defined(UA_ENABLE_STDOUT_LOGGING)
     /* Logging */
     if(conf->logging == NULL)
         conf->logging = UA_Log_Stdout_new(UA_LOGLEVEL_INFO);
+#endif
 
     /* EventLoop */
     if(conf->eventLoop == NULL) {
@@ -2065,8 +2067,10 @@ UA_ClientConfig_setDefault(UA_ClientConfig *config) {
     if(config->secureChannelLifeTime == 0)
         config->secureChannelLifeTime = 10 * 60 * 1000; /* 10 minutes */
 
+#if defined(UA_ENABLE_STDOUT_LOGGING)
     if(config->logging == NULL)
         config->logging = UA_Log_Stdout_new(UA_LOGLEVEL_INFO);
+#endif        
 
     /* EventLoop */
     if(config->eventLoop == NULL) {
