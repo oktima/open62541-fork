@@ -88,6 +88,7 @@
 #define UA_ENABLE_ENCRYPTION
 #endif
 #cmakedefine UA_ENABLE_SUBSCRIPTIONS_ALARMS_CONDITIONS
+#cmakedefine UA_ENABLE_STDOUT_LOGGING
 
 /* Role-Based Access Control (RBAC)
  * Configurable storage size (in bytes) for the node permission index.
